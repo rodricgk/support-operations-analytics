@@ -76,6 +76,18 @@ def validar_pbix() -> None:
             for nome in arquivo.namelist()
             if nome.startswith("Report/definition/") and nome.endswith(".json")
         ]
+        arquivos_pbip = {
+            arquivo.relative_to(definicao).as_posix()
+            for arquivo in definicao.rglob("*.json")
+        }
+        arquivos_pbix = {nome.removeprefix("Report/definition/") for nome in nomes}
+        if not arquivos_pbix or len(arquivos_pbix) != len(nomes):
+            raise ValueError("O PBIX precisa conter definições JSON com nomes únicos.")
+        if arquivos_pbix != arquivos_pbip:
+            raise ValueError(
+                f"Definições exclusivas do PBIX: {sorted(arquivos_pbix - arquivos_pbip)}. "
+                f"Definições exclusivas do PBIP: {sorted(arquivos_pbip - arquivos_pbix)}."
+            )
         for nome in nomes:
             relativo = Path(nome).relative_to("Report/definition")
             local = definicao / relativo
