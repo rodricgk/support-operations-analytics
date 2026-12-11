@@ -1,9 +1,5 @@
 # Apresentação do projeto — roteiro de 2 a 3 minutos
 
-## Mensagem central
-
-Eu transformei um histórico público de eventos de suporte em um modelo que separa duração dos chamados e evolução diária da fila. Usei Python para investigar e preparar os dados, PostgreSQL no Supabase para reconstruir e conferir resultados, e Power BI para explorar os indicadores.
-
 ## 1. Problema — mostrar as duas páginas (20 segundos)
 
 “Este projeto responde a duas perguntas: quanto tempo os chamados levaram até a resolução informada e quantos continuavam pendentes em cada dia. Trabalhei com uma base pública da UCI, com 141.712 eventos referentes a 24.918 chamados.”
@@ -14,19 +10,19 @@ Eu transformei um histórico público de eventos de suporte em um modelo que sep
 
 ## 3. Duração — mostrar a página sem filtro mensal (35 segundos)
 
-“Dos 24.918 chamados, 23.362 têm duração elegível para o cálculo. Nesse conjunto, a mediana é 22,10 horas e o percentil 90 é 381,55 horas. A diferença entre esses indicadores mostra por que apenas uma medida central não descreve bem a distribuição. São horas corridas, e não horas de esforço nem cumprimento de SLA.”
+“Dos 24.918 chamados, 23.362 têm duração elegível para o cálculo. Nesse conjunto, a mediana é 22,10 horas e o percentil 90 é 381,55 horas. A mediana resume o tempo típico. O P90 mostra quanto pode demorar a parte mais lenta dos casos. Os dois usam horas corridas até a resolução informada.”
 
 Passe o mouse em dezembro/2016 para mostrar também a quantidade elegível: 54. Explique: “O mês agrupa chamados pela resolução informada. Comparações entre meses precisam considerar o volume e quais casos foram resolvidos; a curva sozinha não prova piora no atendimento.”
 
 ## 4. Fila — mostrar o intervalo até 16/03/2016 (35 segundos)
 
-“Na fotografia de 16 de março de 2016, havia 1.869 chamados pendentes, com idade mediana de 157,45 horas desde a abertura. Ao selecionar uma prioridade, os indicadores mostram aquele segmento. O cartão usa a última data elegível do período, não a soma dos estoques diários.”
+“Na fotografia de 16 de março de 2016, havia 1.869 chamados pendentes, com idade mediana de 157,45 horas desde a abertura. Ao selecionar uma prioridade, os indicadores mostram aquele segmento. O cartão usa a última data elegível do período.”
 
 Selecione Low na tabela: 98 pendentes, idade mediana 321,36 horas. Limpe a seleção ao terminar. Não descreva a diferença como descumprimento de prioridade: não há meta nem controle de complexidade neste recorte.
 
 ## 5. Validação e limite — mostrar o repositório (25 segundos)
 
-“Reconstruí e comparei resultados em Python e SQL, documentei as regras e conferi as nove medidas do Power BI no projeto textual. Também distingui fila zero de ausência de cobertura. É um estudo retrospectivo com dados públicos: não é uma operação em tempo real e não mede um ganho de negócio causado pelo dashboard.”
+“Reconstruí e comparei resultados em Python e SQL, documentei as regras e conferi as nove medidas do Power BI no projeto textual. Também distingui fila zero de ausência de cobertura. Os dados públicos cobrem um período histórico. A avaliação mede a consistência dos cálculos.”
 
 ## O que destacar em entrevista
 
@@ -41,7 +37,7 @@ Selecione Low na tabela: 98 pendentes, idade mediana 321,36 horas. Limpe a sele�
 1. Duração: Mês de resolução = Todos; nenhuma linha ou ponto selecionado.
 2. Fila: 01/01/2016 a 16/03/2016; nenhuma prioridade selecionada; detalhe diário decrescente.
 3. PDF serve como prévia estática e mostra apenas as linhas visíveis. Use o Power BI para demonstrar filtros e dicas de ferramenta.
-4. O Power BI importa CSVs locais. PostgreSQL foi usado na modelagem e validação; não apresentar como conexão direta do Power BI ao Supabase.
+4. O Power BI importa CSVs locais. Mostre o PostgreSQL na etapa de modelagem e validação.
 
 ## Referências e materiais
 
