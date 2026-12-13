@@ -1,6 +1,8 @@
 # Support Operations Analytics
 
-Quanto tempo os chamados de TI levaram para ser resolvidos? Quantos continuavam pendentes no fim de cada dia? Este projeto responde a essas perguntas com um histórico público de 141.712 eventos de 24.918 chamados. O relatório Power BI tem duas páginas, **Duração** e **Fila**.
+Metade dos 23.362 chamados com duração válida levou até **22,10 horas** para chegar à resolução registrada. Já o percentil 90 ficou em **381,55 horas**, quase 16 dias. Essa distância ajuda a entender por que vale olhar também para os chamados que continuavam abertos ao fim de cada dia.
+
+Reconstruí a fila a partir de 141.712 eventos de 24.918 chamados de TI. No Power BI, a página **Duração** acompanha os chamados resolvidos e a página **Fila** mostra o que ainda estava pendente em cada data.
 
 | Indicador | Resultado |
 | --- | ---: |
@@ -15,9 +17,11 @@ Quanto tempo os chamados de TI levaram para ser resolvidos? Quantos continuavam 
 
 ## Como ler os resultados
 
-A duração usa horas corridas até a resolução informada e atributos finais do chamado. As comparações mensais dependem do volume e dos casos resolvidos em cada mês. A base não permite medir cumprimento de SLA.
+Na página **Duração**, o relógio corre da abertura até a resolução informada, inclusive fora do expediente. Os filtros usam os atributos finais do chamado. Ao comparar meses, vale conferir quantos chamados foram resolvidos e que tipos de caso entraram na conta. A base não permite avaliar o cumprimento de SLA.
 
-A fila usa uma fotografia ao fim de cada dia, com os atributos observados naquele momento. Os 1.869 pendentes foram observados em 16/03/2016, com idade mediana de 157,45 horas desde a abertura. O cartão mostra a última data elegível do período selecionado. Dias cobertos sem pendentes têm fila zero e idade mediana em branco. Dias sem cobertura ficam em branco.
+Na página **Fila**, cada chamado aparece com os atributos que tinha no fim daquele dia. O pico ocorreu em 16/03/2016, quando 1.869 chamados ainda estavam pendentes. Naquela data, a mediana do tempo desde a abertura era de 157,45 horas.
+
+O cartão mostra a última data do período selecionado com dados disponíveis. Se não havia pendências, a fila aparece como zero e a idade mediana fica em branco. Se faltam dados para o dia, os dois campos ficam em branco.
 
 [Regras de duração](docs/indicadores-duracao.md) · [Regras de fila e idade](docs/idade-fila.md) · [Dicionário de indicadores](docs/dicionario-indicadores.md)
 
@@ -49,11 +53,13 @@ Execute os scripts a partir da raiz do projeto com o Python do ambiente virtual.
 
 A etapa 05 lê os extratos da etapa 04. As etapas 09 e 10 comparam a saída local com os resultados SQL versionados. Há [notebooks de apoio](notebooks/) para a inspeção do histórico, o contador, as inconsistências e os cenários de fila.
 
-Na reconciliação entre Python e PostgreSQL, passaram 14 testes e conferiram cinco checksums. A fila e sua idade foram conferidas em 710 resultados, de 355 dias em dois cenários. O [script de conferência da entrega](scripts/12_validar_entrega.py) reúne as principais verificações locais.
+Comparei os resultados do Python com os do PostgreSQL. Os 14 testes passaram e os cinco checksums coincidiram. Para a fila e sua idade, conferi 710 resultados, um para cada combinação de 355 dias e dois cenários. O [script de conferência da entrega](scripts/12_validar_entrega.py) reúne as principais verificações locais.
 
 ## Abrir o relatório Power BI
 
-O [PBIX](power_bi/support-operations-analytics.pbix) contém os dados incorporados e pode ser aberto no Power BI Desktop. Para reproduzir a camada de dados do [PBIP](power_bi/support-operations-analytics.pbip), execute a etapa 11 e ajuste o parâmetro `PastaDados` para o caminho local de `data/processed/power_bi`. O relatório importa esses CSVs. O Supabase foi usado para modelagem e validação em PostgreSQL.
+Para explorar o relatório, abra o [PBIX](power_bi/support-operations-analytics.pbix) no Power BI Desktop. Os dados já estão no arquivo.
+
+Para reconstruir o [PBIP](power_bi/support-operations-analytics.pbip), execute a etapa 11 e ajuste `PastaDados` para o caminho local de `data/processed/power_bi`. O relatório lê os CSVs dessa pasta. Usei o Supabase para modelar e validar os dados em PostgreSQL.
 
 O PDF mostra Duração com todos os meses e Fila no intervalo de 01/01/2016 a 16/03/2016. As tabelas do PDF exibem apenas as linhas visíveis na exportação. As nove medidas DAX e as conferências do relatório estão no [guia do Power BI](docs/relatorio-power-bi.md).
 
