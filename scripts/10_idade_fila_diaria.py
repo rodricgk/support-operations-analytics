@@ -23,11 +23,27 @@ def resumir(foto, dia, cenario):
     }
 
 
+def validar_modelo(fotos, calendario):
+    dias = calendario.data
+    if (dias.empty or dias.isna().any() or not pd.api.types.is_datetime64_any_dtype(dias)
+            or not dias.eq(dias.dt.normalize()).all()
+            or not dias.diff().iloc[1:].eq(pd.Timedelta(days=1)).all()):
+        raise ValueError("Calendário diário vazio, incompleto ou fora de ordem.")
+    if fotos[["data", "number"]].isna().any().any() or fotos.number.astype(str).str.strip().eq("").any():
+        raise ValueError("Chave ausente na fotografia.")
+    if not fotos.classe_estado.isin(["pendente", "desconhecido"]).all():
+        raise ValueError("Estado inválido na fotografia.")
+    for coluna in ("idade_valida", "sinalizado_temporal"):
+        if fotos[coluna].isna().any() or (len(fotos) and not pd.api.types.is_bool_dtype(fotos[coluna])):
+            raise ValueError(f"Indicador booleano inválido em {coluna}.")
+
+
 def calcular():
     modelo = RAIZ / "data/processed/modelo"
     fotos = pd.read_csv(modelo / "fotografias.csv", parse_dates=["data", "opened_at"])
     calendario = pd.read_csv(modelo / "calendario_fila.csv", parse_dates=["data"])
-    if fotos.duplicated(["data", "number"]).any() or calendario.data.duplicated().any():
+    validar_modelo(fotos, calendario)
+    if fotos.duplicated(["data", "number"]).any():
         raise ValueError("Chaves repetidas no modelo.")
     if not fotos.data.isin(calendario.data).all():
         raise ValueError("Fotografia fora do calendário.")
@@ -60,7 +76,9 @@ def conferir(resultados):
                 igual = valor == referencia
             if not igual:
                 raise ValueError(f"Divergência em {k}: {campo}.")
-    resumo = pd.read_csv(RAIZ / "data/processed/modelo/resumo_diario.csv").set_index("data")
+    resumo = pd.read_csv(RAIZ / "data/processed/modelo/resumo_diario.csv").set_index("data", verify_integrity=True)
+    if set(resumo.index) != {r["data"] for r in resultados}:
+        raise ValueError("Calendário do resumo difere das fotografias diárias.")
     for r in resultados:
         sufixo = "todos" if r["cenario"] == "todos" else "sem_sinalizados"
         if r["n_fila"] != resumo.loc[r["data"], "fila_" + sufixo]:
